@@ -1,7 +1,7 @@
 package com.gathadi.ajay.ecommerce.model;
 
 public enum AppRole {
-    USER,
-    ADMIN,
-    SELLER
+    ROLE_USER,
+    ROLE_ADMIN,
+    ROLE_SELLER
 }
