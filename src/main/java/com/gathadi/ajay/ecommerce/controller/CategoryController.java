@@ -27,13 +27,13 @@ public class CategoryController {
         return new ResponseEntity<>(categoryService.getAllCategories(pageNumber, pageSize, sortBy, sortOrder), HttpStatus.OK);
     }
 
-    @PostMapping("/public/categories")
+    @PostMapping("/admin/categories")
     public ResponseEntity<CategoryDTO> createCategory(@Valid @RequestBody CategoryDTO categoryDTO) {
         CategoryDTO createCategory = categoryService.createCategory(categoryDTO);
         return new ResponseEntity<>(createCategory, HttpStatus.CREATED);
     }
 
-    @PutMapping("/public/categories/{categoryId}")
+    @PutMapping("/admin/categories/{categoryId}")
     public ResponseEntity<CategoryDTO> updateCategory(@Valid @RequestBody CategoryDTO categoryDTO, @PathVariable Long categoryId) {
 
         CategoryDTO updatedCategory = categoryService.updateCategory(categoryDTO, categoryId);
@@ -43,7 +43,7 @@ public class CategoryController {
     @DeleteMapping("/admin/categories/{categoryId}")
     public ResponseEntity<CategoryDTO> deleteCategory(@PathVariable Long categoryId) {
         CategoryDTO deleteCategory = categoryService.deleteCategory(categoryId);
-        return new ResponseEntity<>(deleteCategory,HttpStatus.OK);
+        return new ResponseEntity<>(deleteCategory, HttpStatus.OK);
     }
 
 }
