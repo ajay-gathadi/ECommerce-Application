@@ -1,11 +1,11 @@
 package com.gathadi.ajay.ecommerce.service;
 
+import com.gathadi.ajay.ecommerce.dataTransferObjects.ProductRequest;
+import com.gathadi.ajay.ecommerce.dataTransferObjects.ProductResponse;
 import com.gathadi.ajay.ecommerce.exceptions.APIException;
 import com.gathadi.ajay.ecommerce.exceptions.ResourceNotFoundException;
 import com.gathadi.ajay.ecommerce.model.Category;
 import com.gathadi.ajay.ecommerce.model.Product;
-import com.gathadi.ajay.ecommerce.payload.ProductDTO;
-import com.gathadi.ajay.ecommerce.payload.ProductResponse;
 import com.gathadi.ajay.ecommerce.repository.CategoryRepository;
 import com.gathadi.ajay.ecommerce.repository.ProductRepository;
 import org.modelmapper.ModelMapper;
@@ -41,12 +41,12 @@ public class ProductServiceImplementation implements ProductService {
     private String path;
 
     @Override
-    public ProductDTO addProduct(ProductDTO productDTO, Long categoryId) {
-        if (productRepository.existsByProductNameIgnoreCase(productDTO.getProductName())) {
+    public ProductRequest addProduct(ProductRequest productRequest, Long categoryId) {
+        if (productRepository.existsByProductNameIgnoreCase(productRequest.getProductName())) {
             throw new APIException("Product with the same name already exists", HttpStatus.CONFLICT);
         }
 
-        Product product = modelMapper.map(productDTO, Product.class);
+        Product product = modelMapper.map(productRequest, Product.class);
         Category category = categoryRepository.findById(categoryId).orElseThrow(() -> new ResourceNotFoundException("Category", "categoryId", categoryId));
 
         product.setCategory(category);
@@ -67,11 +67,11 @@ public class ProductServiceImplementation implements ProductService {
             throw new APIException("No products found", HttpStatus.NO_CONTENT);
         }
 
-        List<ProductDTO> productDTOS = productList.stream()
-                .map(eachProduct -> modelMapper.map(eachProduct, ProductDTO.class))
+        List<ProductRequest> productRequests = productList.stream()
+                .map(eachProduct -> modelMapper.map(eachProduct, ProductRequest.class))
                 .toList();
 
-        return getProductResponse(productDTOS, pageDetails);
+        return getProductResponse(productRequests, pageDetails);
     }
 
     @Override
@@ -84,14 +84,14 @@ public class ProductServiceImplementation implements ProductService {
         List<Product> productList = productDetails.getContent();
 
         if (productList.isEmpty()) {
-            throw new APIException("No products found with category id: "+categoryId , HttpStatus.NO_CONTENT);
+            throw new APIException("No products found with category id: " + categoryId, HttpStatus.NO_CONTENT);
         }
 
-        List<ProductDTO> productDTOS = productList.stream()
-                .map(eachProduct -> modelMapper.map(eachProduct, ProductDTO.class))
+        List<ProductRequest> productRequests = productList.stream()
+                .map(eachProduct -> modelMapper.map(eachProduct, ProductRequest.class))
                 .toList();
 
-        return getProductResponse(productDTOS, productDetails);
+        return getProductResponse(productRequests, productDetails);
     }
 
     @Override
@@ -105,17 +105,17 @@ public class ProductServiceImplementation implements ProductService {
             throw new APIException("No products found with keyword " + keyword, HttpStatus.NOT_FOUND);
         }
 
-        List<ProductDTO> productDTOS = productList.stream()
-                .map(currentProduct -> modelMapper.map(currentProduct, ProductDTO.class))
+        List<ProductRequest> productRequests = productList.stream()
+                .map(currentProduct -> modelMapper.map(currentProduct, ProductRequest.class))
                 .toList();
 
-        return getProductResponse(productDTOS, productDetails);
+        return getProductResponse(productRequests, productDetails);
     }
 
 
     @Override
-    public ProductDTO updateProduct(ProductDTO productDTO, Long productId) {
-        Product product = modelMapper.map(productDTO, Product.class);
+    public ProductRequest updateProduct(ProductRequest productRequest, Long productId) {
+        Product product = modelMapper.map(productRequest, Product.class);
         Product productToBeUpdated = findProductById(productId);
 
         productToBeUpdated.setProductName(product.getProductName());
@@ -130,42 +130,42 @@ public class ProductServiceImplementation implements ProductService {
     }
 
     @Override
-    public ProductDTO patchProduct(ProductDTO productDTO, Long productId) {
+    public ProductRequest patchProduct(ProductRequest productRequest, Long productId) {
         Product productToBePatched = findProductById(productId);
 
-        if (productDTO.getProductName() != null) {
-            productToBePatched.setProductName(productDTO.getProductName());
+        if (productRequest.getProductName() != null) {
+            productToBePatched.setProductName(productRequest.getProductName());
         }
 
-        if (productDTO.getProductImage() != null) {
-            productToBePatched.setProductImage(productDTO.getProductImage());
+        if (productRequest.getProductImage() != null) {
+            productToBePatched.setProductImage(productRequest.getProductImage());
         }
 
-        if (productDTO.getProductDescription() != null) {
-            productToBePatched.setProductDescription(productDTO.getProductDescription());
+        if (productRequest.getProductDescription() != null) {
+            productToBePatched.setProductDescription(productRequest.getProductDescription());
         }
 
-        if (productDTO.getProductQuantity() != null) {
-            productToBePatched.setProductQuantity(productDTO.getProductQuantity());
+        if (productRequest.getProductQuantity() != null) {
+            productToBePatched.setProductQuantity(productRequest.getProductQuantity());
         }
 
-        if (productDTO.getProductPrice() != null) {
-            productToBePatched.setProductPrice(productDTO.getProductPrice());
+        if (productRequest.getProductPrice() != null) {
+            productToBePatched.setProductPrice(productRequest.getProductPrice());
         }
 
-        if (productDTO.getProductDiscount() != null) {
-            double price = productDTO.getProductPrice() != null ?
-                    productDTO.getProductPrice() : productToBePatched.getProductPrice();
+        if (productRequest.getProductDiscount() != null) {
+            double price = productRequest.getProductPrice() != null ?
+                    productRequest.getProductPrice() : productToBePatched.getProductPrice();
 
-            productToBePatched.setProductDiscount(productDTO.getProductDiscount());
+            productToBePatched.setProductDiscount(productRequest.getProductDiscount());
             productToBePatched.setProductSpecialPrice(
-                    price - (productDTO.getProductDiscount() * 0.01) * price
+                    price - (productRequest.getProductDiscount() * 0.01) * price
             );
         }
 
-        if (productDTO.getCategoryId() != null) {
-            Category category = categoryRepository.findById(productDTO.getCategoryId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Category", "categoryId", productDTO.getCategoryId()));
+        if (productRequest.getCategoryId() != null) {
+            Category category = categoryRepository.findById(productRequest.getCategoryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Category", "categoryId", productRequest.getCategoryId()));
 
             productToBePatched.setCategory(category);
         }
@@ -175,7 +175,7 @@ public class ProductServiceImplementation implements ProductService {
     }
 
     @Override
-    public ProductDTO updateProductImage(Long productId, MultipartFile image) throws IOException {
+    public ProductRequest updateProductImage(Long productId, MultipartFile image) throws IOException {
         Product product = findProductById(productId);
         String fileName = fileService.uploadImage(path, image);
         product.setProductImage(fileName);
@@ -185,15 +185,15 @@ public class ProductServiceImplementation implements ProductService {
 
 
     @Override
-    public ProductDTO deleteProduct(Long productId) {
+    public ProductRequest deleteProduct(Long productId) {
         Product product = findProductById(productId);
         productRepository.delete(product);
-        return modelMapper.map(product, ProductDTO.class);
+        return modelMapper.map(product, ProductRequest.class);
     }
 
-    private ProductResponse getProductResponse(List<ProductDTO> productDTOS, Page<Product> productDetails) {
+    private ProductResponse getProductResponse(List<ProductRequest> productRequests, Page<Product> productDetails) {
         ProductResponse productResponse = new ProductResponse();
-        productResponse.setProducts(productDTOS);
+        productResponse.setProducts(productRequests);
         productResponse.setPageNumber(productDetails.getNumber());
         productResponse.setPageSize(productDetails.getSize());
         productResponse.setTotalProducts(productDetails.getTotalElements());
@@ -211,7 +211,7 @@ public class ProductServiceImplementation implements ProductService {
         return productRepository.findById(productId).orElseThrow(() -> new ResourceNotFoundException("Product", "productId", productId));
     }
 
-    private ProductDTO mapToDTO(Product product) {
-        return modelMapper.map(product, ProductDTO.class);
+    private ProductRequest mapToDTO(Product product) {
+        return modelMapper.map(product, ProductRequest.class);
     }
 }
