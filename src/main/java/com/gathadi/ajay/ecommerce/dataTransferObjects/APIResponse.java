@@ -1,4 +1,4 @@
-package com.gathadi.ajay.ecommerce.payload;
+package com.gathadi.ajay.ecommerce.dataTransferObjects;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
