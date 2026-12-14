@@ -37,7 +37,7 @@ public class JwtUtils {
     }
 
     public String getJwtFromHeader(HttpServletRequest request) {
-        log.info("[getJwtFromHeader]");
+        log.info("The HttpServletRequest is: {}", request);
         // 1. Read the 'Authorization' header from the request
         String header = request.getHeader("Authorization");
         log.debug("Authorization Header: {}", header);
