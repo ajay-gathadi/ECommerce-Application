@@ -1,4 +1,4 @@
-package com.gathadi.ajay.ecommerce.payload;
+package com.gathadi.ajay.ecommerce.dataTransferObjects;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,7 +10,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProductResponse {
-    private List<ProductDTO> products;
+    private List<ProductRequest> products;
     private Integer pageNumber;
     private Integer pageSize;
     private Long totalProducts;
