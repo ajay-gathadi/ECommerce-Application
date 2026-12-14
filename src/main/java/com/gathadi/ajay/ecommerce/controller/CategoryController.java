@@ -1,8 +1,8 @@
 package com.gathadi.ajay.ecommerce.controller;
 
 import com.gathadi.ajay.ecommerce.config.AppConstants;
-import com.gathadi.ajay.ecommerce.payload.CategoryDTO;
-import com.gathadi.ajay.ecommerce.payload.CategoryResponse;
+import com.gathadi.ajay.ecommerce.dataTransferObjects.CategoryRequest;
+import com.gathadi.ajay.ecommerce.dataTransferObjects.CategoryResponse;
 import com.gathadi.ajay.ecommerce.service.CategoryService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,21 +28,21 @@ public class CategoryController {
     }
 
     @PostMapping("/admin/categories")
-    public ResponseEntity<CategoryDTO> createCategory(@Valid @RequestBody CategoryDTO categoryDTO) {
-        CategoryDTO createCategory = categoryService.createCategory(categoryDTO);
+    public ResponseEntity<CategoryRequest> createCategory(@Valid @RequestBody CategoryRequest categoryRequest) {
+        CategoryRequest createCategory = categoryService.createCategory(categoryRequest);
         return new ResponseEntity<>(createCategory, HttpStatus.CREATED);
     }
 
     @PutMapping("/admin/categories/{categoryId}")
-    public ResponseEntity<CategoryDTO> updateCategory(@Valid @RequestBody CategoryDTO categoryDTO, @PathVariable Long categoryId) {
+    public ResponseEntity<CategoryRequest> updateCategory(@Valid @RequestBody CategoryRequest categoryRequest, @PathVariable Long categoryId) {
 
-        CategoryDTO updatedCategory = categoryService.updateCategory(categoryDTO, categoryId);
+        CategoryRequest updatedCategory = categoryService.updateCategory(categoryRequest, categoryId);
         return new ResponseEntity<>(updatedCategory, HttpStatus.OK);
     }
 
     @DeleteMapping("/admin/categories/{categoryId}")
-    public ResponseEntity<CategoryDTO> deleteCategory(@PathVariable Long categoryId) {
-        CategoryDTO deleteCategory = categoryService.deleteCategory(categoryId);
+    public ResponseEntity<CategoryRequest> deleteCategory(@PathVariable Long categoryId) {
+        CategoryRequest deleteCategory = categoryService.deleteCategory(categoryId);
         return new ResponseEntity<>(deleteCategory, HttpStatus.OK);
     }
 

@@ -1,12 +1,14 @@
 package com.gathadi.ajay.ecommerce.service;
 
-import com.gathadi.ajay.ecommerce.payload.CategoryDTO;
-import com.gathadi.ajay.ecommerce.payload.CategoryResponse;
-import org.springframework.http.HttpStatus;
+import com.gathadi.ajay.ecommerce.dataTransferObjects.CategoryRequest;
+import com.gathadi.ajay.ecommerce.dataTransferObjects.CategoryResponse;
 
 public interface CategoryService {
     public CategoryResponse getAllCategories(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
-    CategoryDTO createCategory(CategoryDTO category);
-    CategoryDTO deleteCategory(Long categoryId);
-    CategoryDTO updateCategory(CategoryDTO categoryDTO, Long categoryId);
+
+    CategoryRequest createCategory(CategoryRequest category);
+
+    CategoryRequest deleteCategory(Long categoryId);
+
+    CategoryRequest updateCategory(CategoryRequest categoryRequest, Long categoryId);
 }
