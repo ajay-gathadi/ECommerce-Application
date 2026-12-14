@@ -1,4 +1,4 @@
-package com.gathadi.ajay.ecommerce.payload;
+package com.gathadi.ajay.ecommerce.dataTransferObjects;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,11 +10,11 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CategoryResponse {
-    private List<CategoryDTO> categories;
     Integer pageNumber;
     Integer pageSize;
     Long totalElements;
     Integer totalPages;
     boolean lastPage;
+    private List<CategoryRequest> categories;
 }
 
