@@ -31,7 +31,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         //Look at the request, whether it is GET, POST..
         try {
-            String jwt = jwtUtils.getJwtFromHeader(request);
+            String jwt = extractJwtFromRequest(request);
             log.debug("AuthTokenFilter called for URI: {}, token present: {}", request.getRequestURI(), jwt != null);
 
             if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
@@ -56,16 +56,21 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.setContext(securityContext);
                 log.debug("Context is set with securityContext");
-                
+
             }
         } catch (Exception e) {
             log.error("Cannot set user authentication: {}", e.getMessage());
         }
         filterChain.doFilter(request, response);
+    }
 
+    private String extractJwtFromRequest(HttpServletRequest request) {
+        String token = jwtUtils.getJwtFromCookie(request);
 
-        //Decide the user.
-
+        if (token != null && !token.isEmpty()) {
+            log.debug("JWT token extracted from cookie: {}", token);
+            return token;
+        } else return jwtUtils.getJwtFromHeader(request);
     }
 
 }

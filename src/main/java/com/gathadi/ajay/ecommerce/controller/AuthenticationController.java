@@ -14,7 +14,9 @@ import com.gathadi.ajay.ecommerce.security.jwt.JwtUtils;
 import com.gathadi.ajay.ecommerce.security.services.UserDetailsImplementation;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -55,8 +57,8 @@ public class AuthenticationController {
         Authentication unAuthenticatedRequest = UsernamePasswordAuthenticationToken.unauthenticated(loginRequest.getUsername(), loginRequest.getPassword());
         Authentication authenticatedRequest = this.authenticationManager.authenticate(unAuthenticatedRequest);
 
-        String jwtToken = jwtUtils.generateJwtToken(authenticatedRequest);
         UserDetailsImplementation user = (UserDetailsImplementation) authenticatedRequest.getPrincipal();
+        ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(user);
 
         List<String> roles = new ArrayList<>();
         for (GrantedAuthority authority : user.getAuthorities()) {
@@ -65,12 +67,9 @@ public class AuthenticationController {
         log.debug("Roles of the user: {}", roles);
 
 
-        return new ResponseEntity<>(new LoginResponse(
-                user.getId(),
-                jwtToken,
-                user.getUsername(),
-                roles
-        ), HttpStatus.OK);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
+                .body(new LoginResponse(user.getId(), user.getUsername(), roles));
 
     }
 

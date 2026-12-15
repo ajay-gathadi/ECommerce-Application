@@ -6,11 +6,14 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.WebUtils;
 
 import javax.crypto.SecretKey;
 import java.security.Key;
@@ -27,6 +30,9 @@ public class JwtUtils {
     @Value(value = "${ecommerce.app.jwtExpirationMs}")
     private long jwtExpirationMs;
 
+    @Value(value = "${ecommerce.app.cookieName}")
+    private String cookieName;
+
     /**
      * Parses the jwtSecret String and generates the bytes[] array which CPU can understand
      *
@@ -34,6 +40,26 @@ public class JwtUtils {
      */
     private Key key() {
         return Keys.hmacShaKeyFor(HexFormat.of().parseHex(jwtSecret));
+    }
+
+    public String getJwtFromCookie(HttpServletRequest httpServletRequest) {
+        log.debug("The HttpServletRequest is: {}", httpServletRequest);
+        Cookie cookie = WebUtils.getCookie(httpServletRequest, cookieName);
+
+        if (cookie != null)
+            return cookie.getValue();
+        return null;
+    }
+
+    public ResponseCookie generateJwtCookie(UserDetailsImplementation userDetailsImplementation) {
+        String jwt = generateJwtTokenFromUsername(userDetailsImplementation.getUsername());
+
+        return ResponseCookie.from(cookieName, jwt)
+                .path("/api")
+                .maxAge(jwtExpirationMs / 1000)
+                .secure(false)
+                .httpOnly(true)
+                .build();
     }
 
     public String getJwtFromHeader(HttpServletRequest request) {
@@ -49,35 +75,29 @@ public class JwtUtils {
         return null;
     }
 
-    public String generateJwtToken(Authentication authentication) {
-        log.info("[generateJwtToken]");
-        // 1: Extract the authenticated user's details (Spring stores the logged-in user inside the 'principal'
-        UserDetailsImplementation userPrincipal = (UserDetailsImplementation) authentication.getPrincipal();
-
-        //2. Calculate the timestamps.
-        Date now = new Date();  // Returns the current time in Milliseconds
+    public String generateJwtTokenFromUsername(String username) {
+        Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
-        // 2: Build the token using JJWT's builder pattern.
+        // Build the token using JJWT's builder pattern.
         return Jwts.builder()
-                // 2.1: Set the Subject (The "Who" - usually the username)
-                .subject(userPrincipal.getUsername())
-
-                // 2.2: Set the Issue Date (When was this printed?)
+                .subject(username)
                 .issuedAt(now)
-
-                // 2.3: Set the Expiration Date (Issue Date + expiration in milliseconds)
                 .expiration(expiryDate)
-
-                // 2.4: Cryptographically sign it using key() method, which return the byte[]
                 .signWith(key())
-
-                // 2.5: Squash it down into the final "header.payload.signature" String
                 .compact();
     }
 
+    public String generateJwtToken(Authentication authentication) {
+        log.debug("[generateJwtToken]");
+        // 1: Extract the authenticated user's details (Spring stores the logged-in user inside the 'principal'
+        UserDetailsImplementation userPrincipal = (UserDetailsImplementation) authentication.getPrincipal();
+
+        return generateJwtTokenFromUsername(userPrincipal.getUsername());
+    }
+
     public boolean validateJwtToken(String authToken) {
-        log.info("[validateJwtToken]");
+        log.debug("[validateJwtToken]");
         try {
             Jwts.parser()
                     .verifyWith((SecretKey) key())
