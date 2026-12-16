@@ -23,10 +23,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -69,7 +66,7 @@ public class AuthenticationController {
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
-                .body(new LoginResponse(user.getId(), user.getUsername(), roles));
+                .body(new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), roles));
 
     }
 
@@ -142,6 +139,22 @@ public class AuthenticationController {
         user.setRoles(roleSet);
         userRepository.save(user);
         log.info("After saving the user: {}", user.toString());
-        return new ResponseEntity<>(new SignupResponse(user.getUserId(), user.getUsername(), user.getRoles()), HttpStatus.CREATED);
+        return new ResponseEntity<>(new SignupResponse(user.getUserId(), user.getUsername(), user.getEmail(), user.getRoles()), HttpStatus.CREATED);
+    }
+
+    @GetMapping("/user")
+    public ResponseEntity<LoginResponse> getUserDetails(Authentication authentication) {
+
+        if (authentication != null) {
+            UserDetailsImplementation userDetails = (UserDetailsImplementation) authentication.getPrincipal();
+
+            List<String> roles = new ArrayList<>();
+            for (GrantedAuthority authority : userDetails.getAuthorities()) {
+                roles.add(authority.getAuthority());
+            }
+            return new ResponseEntity<>(new LoginResponse(userDetails.getId(), userDetails.getUsername(), userDetails.getEmail(), roles), HttpStatus.OK);
+        } else {
+            throw new APIException("User is not authenticated.", HttpStatus.UNAUTHORIZED);
+        }
     }
 }

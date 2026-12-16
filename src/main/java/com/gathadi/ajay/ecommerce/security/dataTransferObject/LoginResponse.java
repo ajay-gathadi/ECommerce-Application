@@ -12,5 +12,6 @@ import java.util.List;
 public class LoginResponse {
     private Long id;
     private String username;
+    private String email;
     private List<String> authorities;
 }
