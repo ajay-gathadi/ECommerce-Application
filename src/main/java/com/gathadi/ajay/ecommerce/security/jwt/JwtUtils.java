@@ -88,6 +88,15 @@ public class JwtUtils {
                 .compact();
     }
 
+    public ResponseCookie cleanCookie() {
+        return ResponseCookie.from(cookieName, null)
+                .path("/api")
+                .maxAge(0)
+                .secure(false)
+                .httpOnly(true)
+                .build();
+    }
+
     public String generateJwtToken(Authentication authentication) {
         log.debug("[generateJwtToken]");
         // 1: Extract the authenticated user's details (Spring stores the logged-in user inside the 'principal'

@@ -1,5 +1,6 @@
 package com.gathadi.ajay.ecommerce.controller;
 
+import com.gathadi.ajay.ecommerce.dataTransferObjects.APIResponse;
 import com.gathadi.ajay.ecommerce.exceptions.APIException;
 import com.gathadi.ajay.ecommerce.model.AppRole;
 import com.gathadi.ajay.ecommerce.model.Role;
@@ -47,27 +48,6 @@ public class AuthenticationController {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
-    }
-
-    @PostMapping("/signin")
-    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
-        Authentication unAuthenticatedRequest = UsernamePasswordAuthenticationToken.unauthenticated(loginRequest.getUsername(), loginRequest.getPassword());
-        Authentication authenticatedRequest = this.authenticationManager.authenticate(unAuthenticatedRequest);
-
-        UserDetailsImplementation user = (UserDetailsImplementation) authenticatedRequest.getPrincipal();
-        ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(user);
-
-        List<String> roles = new ArrayList<>();
-        for (GrantedAuthority authority : user.getAuthorities()) {
-            roles.add(authority.getAuthority());
-        }
-        log.debug("Roles of the user: {}", roles);
-
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
-                .body(new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), roles));
-
     }
 
     @PostMapping("/signup")
@@ -140,6 +120,34 @@ public class AuthenticationController {
         userRepository.save(user);
         log.info("After saving the user: {}", user.toString());
         return new ResponseEntity<>(new SignupResponse(user.getUserId(), user.getUsername(), user.getEmail(), user.getRoles()), HttpStatus.CREATED);
+    }
+
+    @PostMapping("/signin")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
+        Authentication unAuthenticatedRequest = UsernamePasswordAuthenticationToken.unauthenticated(loginRequest.getUsername(), loginRequest.getPassword());
+        Authentication authenticatedRequest = this.authenticationManager.authenticate(unAuthenticatedRequest);
+
+        UserDetailsImplementation user = (UserDetailsImplementation) authenticatedRequest.getPrincipal();
+        ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(user);
+
+        List<String> roles = new ArrayList<>();
+        for (GrantedAuthority authority : user.getAuthorities()) {
+            roles.add(authority.getAuthority());
+        }
+        log.debug("Roles of the user: {}", roles);
+
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
+                .body(new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), roles));
+
+    }
+
+    @PostMapping("/signout")
+    public ResponseEntity<APIResponse> signout() {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, jwtUtils.cleanCookie().toString())
+                .body(new APIResponse("You've been signed out!", true));
     }
 
     @GetMapping("/user")
