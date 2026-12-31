@@ -66,9 +66,9 @@ public class UserTest {
         User user = new User("ajay", "ajay@test.com", "pass1");
         log.info(user.toString());
 
-        Role userRole = new Role(AppRole.USER);
+        Role userRole = new Role(AppRole.ROLE_USER);
         user.addRole(userRole);
-        
+
 
         log.info("Simplified presentation: {} ", user.getRoles().stream().map(Role::getRoleName).toList());
     }
